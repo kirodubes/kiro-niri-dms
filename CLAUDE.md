@@ -57,7 +57,10 @@ as the shell. Public, open-core, shipped via `nemesis_repo`. Research on the nir
 - Wallpaper is drawn by DMS into niri's backdrop via `layer-rule { match namespace="^quickshell$";
   place-within-backdrop true }` (DMS's Quickshell layer namespace is `quickshell`, **not** noctalia's)
   + `layout { background-color "transparent" }` — no separate wallpaper daemon.
-- No DMS `settings.json` is seeded (runtime-generated; partial seed risks its schema). Wallpaper is
+- No DMS `settings.json` ships in skel. The `dms run` line writes `{"currentThemeName": "dynamic"}` only when
+  `~/.config/dms/settings.json` does not exist yet, so the first login needs no `dms restart`, and exports
+  `NIRI_CONFIG` (niri does not pass it on; without it DMS's `niri validate` checks `~/.config/niri/config.kdl` and
+  shows "niri: failed to load config"). Both 2026-12-01. Wallpaper is
   branded once via `scripts/firstrun-wallpaper.sh` (guarded, polls for `dms ipc` readiness).
   The same script's `screen_off()` step sets DMS's screen-off to 15 min (`acMonitorTimeout` /
   `batteryMonitorTimeout` 900, only where still 0) — DMS's own default is never. Idle lock stays off.

@@ -11,7 +11,13 @@
 // own launcher — it starts the Quickshell shell and its backend services.
 // In VirtualBox its GPU paths break DMS's rendering (missing bar), so DMS runs on Mesa llvmpipe there;
 // real hardware and QEMU keep GPU rendering. Same as kiro-hyprland-dms (2026.10.04).
-spawn-sh-at-startup "case $(systemd-detect-virt) in oracle) export LIBGL_ALWAYS_SOFTWARE=1 ;; esac; exec dms run"
+// First start only (no DMS settings yet): DMS starts on the wallpaper (Dynamic) theme instead of purple, so the
+// first-run script needs no `dms restart`, which emptied the bar for ~3 s. DMS fills every other key with its
+// defaults (a settings file without configVersion counts as current). Never touches existing settings.
+// NIRI_CONFIG: niri does not pass it on to what it spawns, so DMS's own `niri validate` checked the absent
+// ~/.config/niri/config.kdl and showed the pink "niri: failed to load config" toast at the first login (riker,
+// 2026-12-01). With it, DMS validates this edition's config.
+spawn-sh-at-startup "export NIRI_CONFIG=\"${NIRI_CONFIG:-$HOME/.config/kiro-niri-dms/config.kdl}\"; s=\"${XDG_CONFIG_HOME:-$HOME/.config}/dms/settings.json\"; [ -e \"$s\" ] || { mkdir -p \"${s%/*}\" && echo '{\"currentThemeName\": \"dynamic\"}' >\"$s\"; }; case $(systemd-detect-virt) in oracle) export LIBGL_ALWAYS_SOFTWARE=1 ;; esac; exec dms run"
 
 // Qt look: KvGnomeDark (matches adw-gtk3-dark) unless the user picked an installed Kvantum theme.
 // The helper comes from kiro-wayland-dotfiles (a dependency).

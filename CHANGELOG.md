@@ -1,5 +1,37 @@
 # Changelog
 
+## 2026.12.01
+
+### What Changed
+- **No more pink "niri: failed to load config" at the first login.** niri does not pass `NIRI_CONFIG` on to what it
+  spawns, so DMS's own `niri validate` checked the absent `~/.config/niri/config.kdl` and showed its error toast (seen
+  by Erik on riker; buyers reported "config konnte nicht geladen werden", 2026-11-28). The `dms run` line now exports
+  `NIRI_CONFIG` (this edition's `config.kdl`) before it starts DMS. niri itself always loaded the config fine
+  (`niri msg event-stream`: only `ConfigLoaded failed:false`).
+- **The bar no longer vanishes for a moment at the first login.** Same change as kiro-hyprland-dms: the `dms run` line
+  writes `{"currentThemeName": "dynamic"}` to `~/.config/dms/settings.json` when that file does not exist yet, so
+  the first-run script needs no `dms restart`.
+
+### Technical Details
+- The toast is DMS's `Services/NiriService.qml` `validateProcess` (`niri validate`, toast "niri: failed to load
+  config" when it fails after the first connection). `/proc/<pid>/environ` on riker: `niri --session` has
+  `NIRI_CONFIG`, `dms run` and `qs` did not; patched, both have it and the toast is gone.
+- Proven on riker (kiro-niri-dms 26.11-08 added to the Hyprland DMS install, fresh users, autologin): baseline DMS
+  restarted 13 s after login; with the seed only, no restart but Erik still saw the toast; with seed + `NIRI_CONFIG`,
+  two fresh first logins without the toast, no restart, theme dynamic, `niri validate` ok. Checked with
+  `niri validate -c config.kdl`.
+- DMS 2.1.2 (`Common/SettingsData.qml` + `settings/SettingsStore.js`): `migrateToVersion()` returns null for a file
+  without `configVersion` ("hand-written … files carry no version and are authored against the current format") and
+  `parse()` assigns the spec default to every missing key, so a one-key file is a complete settings file. DMS rewrites
+  it at its first save (riker: 8 keys, `configVersion` 42). The old "no seed" rule was about a skel copy; this is a
+  runtime seed of a file that does not exist yet, so existing settings are never touched.
+- `firstrun-wallpaper.sh` is unchanged: `dynamic_theme()` finds "dynamic" and stamps without a restart; when the seed
+  could not land (a future DMS renames the key) it still falls back to the old switch + restart.
+
+### Files Modified
+- `etc/skel/.config/kiro-niri-dms/cfg/autostart.kdl` (the `dms run` line)
+- `CLAUDE.md`, `CHANGELOG.md`
+
 ## 2026.11.24
 
 ### What Changed
