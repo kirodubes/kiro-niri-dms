@@ -10,7 +10,10 @@
   this edition runs, like the Impasto and Caelestia editions. Other editions on the same machine keep mako.
 
 ### Technical Details
-- `usr/lib/systemd/user/mako.service.d/kiro-niri-dms.conf`: `ExecCondition` refuses mako when the user manager's `NIRI_CONFIG` (set by the session script) ends in `/niri-dms/config.kdl` and `niri` runs (`pgrep -x`). `$(printenv NIRI_CONFIG)` instead of `$NIRI_CONFIG`, so systemd's own `$` expansion in Exec lines plays no part.
+- `usr/lib/systemd/user/mako.service.d/kiro-niri-dms.conf`: `ExecCondition` refuses mako when the user manager's
+  `NIRI_CONFIG` (set by the session script) points into `~/.config/kiro-niri-dms/` (`config.kdl`, or the nemesis
+  twin's `.kiro-fallback.kdl`) and `niri` runs (`pgrep -x`). `$(printenv NIRI_CONFIG)` instead of `$NIRI_CONFIG`, so
+  systemd's own `$` expansion in Exec lines plays no part.
 - Tested on riker (Hyprland DMS SSD, 2026-12-02) with fresh users per session: inside each session the condition of
   the own edition refuses mako (exit 1) and the other edition's allows it (exit 0); `systemctl --user start
   mako.service` leaves mako stopped and `qs` keeps the name.
