@@ -83,7 +83,8 @@
 
 ── 4. Layout & Tiling ─────────────────────────────────────────────────────────
   super + R               Cycle column width
-  super + shift + R       Cycle window height
+  super + shift + R       Reload the niri config
+  super + ctrl + shift + R  Cycle window height
   super + ctrl + R        Reset window height
   super + ctrl + F        Expand column to available width
   super + C               Center column

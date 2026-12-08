@@ -1,0 +1,21 @@
+// kiro-layered-loader
+// Kiro niri (DankMaterialShell): this file only loads Kiro's defaults, then your own changes.
+//
+// Kiro's config (config.kdl + cfg/) is read from the package's read-only copy below, so a package
+// update reaches this session without copying anything into this folder. The cfg/ folder here is
+// no longer read; your config.kdl from before the switch is kept in .kiro-before-layered-*/.
+//
+// Your own changes go into custom.kdl in this folder (create it). niri merges most sections field
+// by field, and a bind on a key Kiro already uses replaces Kiro's. These sections are replaced
+// whole, so restate the full block: struts, preset-column-widths, animation subsections and the
+// pointer devices in input (touchpad, mouse, trackpoint).
+// keyboard.kdl holds the keyboard layout picked in the installer (written at login).
+
+include "/usr/share/kiro/kiro-niri-dms/kiro-niri-dms/config.kdl"
+include optional=true "keyboard.kdl"
+include optional=true "custom.kdl"
+
+// ── Kirotux Niri Premium (keep this line LAST) ──────────────────────────────────
+// The app writes your changes to kirotux-appearance.kdl in this folder; it only holds the values you
+// changed there. No file = this edition's own look. Put your own changes ABOVE this line.
+include optional=true "kirotux-appearance.kdl"

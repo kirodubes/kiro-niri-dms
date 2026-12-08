@@ -10,6 +10,17 @@
 #   invoked by kiro-niri-dms.desktop. Points niri at this edition's own
 #   config folder (~/.config/kiro-niri-dms/) via NIRI_CONFIG, then hands
 #   off to the stock niri-session (which starts niri.service under systemd).
+#   Layered defaults: before the launch,
+#   - a missing config folder is created from /etc/skel (the edition was
+#     installed after this user was made, so skel never reached them);
+#   - a config.kdl and cfg/ still exactly as Kiro shipped them get a short
+#     loader as config.kdl, which includes Kiro's defaults from the package's
+#     read-only copy in /usr/share/kiro/kiro-niri-dms/, so package updates
+#     reach this user. The old config.kdl is kept in .kiro-before-layered-<date>/,
+#     and a keyboard layout set by the installer moves into keyboard.kdl.
+#   A config the user has edited is left alone, with a note
+#   (LAYERED-DEFAULTS.txt) saying why. Once layered, unedited loader and
+#   scripts/*.sh copies are kept up to date from the package at every login.
 # Why:
 #   kiro-niri, kiro-ohmyniri and kiro-niri-dms all target niri but ship
 #   different configs. Sharing ~/.config/niri/ means switching editions
@@ -17,9 +28,140 @@
 #   keeps them cleanly separate. niri-session runs `systemctl --user
 #   import-environment`, so the value propagates into niri.service; we
 #   also set-environment it directly to be robust against the re-exec.
+#   Without a config folder niri falls back to its built-in config: no DMS,
+#   no Kiro keys (riker, 2026-12-02).
+#   The swap runs here, as the user, at every login (not in a pacman hook), so
+#   it reaches every user on the machine. It can never stop the session: any
+#   failure leaves the config as it was and the launch below still runs.
 #####################################################################
 
+config_dir="$HOME/.config/kiro-niri-dms"
+share=/usr/share/kiro-niri-dms
+golden=/usr/share/kiro/kiro-niri-dms/kiro-niri-dms
+skel=/etc/skel/.config/kiro-niri-dms
+
+shipped() {
+	sum=$("$share/normalise" "$1" 2>/dev/null | sha256sum) || return 1
+	grep -qx "${sum%% *}" "$share/shipped-hashes.txt"
+}
+
+# The layout and variant keyboard-from-installer.sh wrote into the user's cfg/input.kdl, as a keyboard.kdl.
+keyboard_from_input() {
+	layout=$(sed -n 's/^[ \t]*layout "\([^"]*\)".*/\1/p' "$1" | head -n 1)
+	variant=$(sed -n 's/^[ \t]*variant "\([^"]*\)".*/\1/p' "$1" | head -n 1)
+	[ -n "$layout" ] && { [ "$layout" != "us,be" ] || [ -n "$variant" ]; } || return 0
+	{
+		echo "// Keyboard layout from the installer (moved here from cfg/input.kdl when Kiro's defaults"
+		echo "// started loading from the package). Change it here; Kiro's input.kdl is read first."
+		echo "input {"
+		echo "    keyboard {"
+		echo "        xkb {"
+		echo "            layout \"$layout\""
+		[ -n "$variant" ] && echo "            variant \"$variant\""
+		echo "        }"
+		echo "    }"
+		echo "}"
+	} > "$config_dir/keyboard.kdl"
+}
+
+layer_defaults() {
+	[ -f "$share/loader.kdl" ] && [ -f "$share/shipped-hashes.txt" ] && [ -f "$golden/config.kdl" ] || return 0
+
+	# No folder at all: the edition arrived after this user was made. skel's config.kdl is the loader.
+	if [ ! -e "$config_dir" ] && [ ! -L "$config_dir" ]; then
+		[ -x /usr/local/bin/kiro-seed-config ] && /usr/local/bin/kiro-seed-config .config/kiro-niri-dms
+		return 0
+	fi
+	[ -f "$config_dir/config.kdl" ] || return 0
+
+	# Already layered: only an older, unedited loader is brought up to date (loader fixes reach users too).
+	if [ "$(head -n 1 "$config_dir/config.kdl")" = "// kiro-layered-loader" ]; then
+		new=$(sha256sum < "$share/loader.kdl") && old=$(sha256sum < "$config_dir/config.kdl") || return 0
+		[ "$new" = "$old" ] || [ -L "$config_dir/config.kdl" ] || ! shipped "$config_dir/config.kdl" \
+			|| { cp "$share/loader.kdl" "$config_dir/config.kdl.new" \
+				&& mv -f "$config_dir/config.kdl.new" "$config_dir/config.kdl"; }
+		return 0
+	fi
+
+	# A link means the user manages the file (a dotfiles setup): never replace it.
+	edited=""
+	if [ -L "$config_dir/config.kdl" ]; then
+		edited="config.kdl (a link)"
+	elif ! shipped "$config_dir/config.kdl"; then
+		edited="config.kdl"
+	fi
+	for file in "$config_dir"/cfg/*.kdl; do
+		[ -e "$file" ] || continue
+		# calamares-vm.kdl is made from calamares-vm.rule on the live ISO only.
+		[ "${file##*/}" = "calamares-vm.kdl" ] && continue
+		{ [ ! -L "$file" ] && shipped "$file"; } || edited="$edited cfg/${file##*/}"
+	done
+
+	if [ -n "$edited" ]; then
+		[ -e "$config_dir/LAYERED-DEFAULTS.txt" ] && return 0
+		cat > "$config_dir/LAYERED-DEFAULTS.txt" <<-EOF
+		Kiro can load its niri defaults straight from the package, so that
+		updates reach you without copying files. This folder was left as it is,
+		because these files differ from what Kiro shipped (or are links):
+
+		  $edited
+
+		To switch: put your changes in custom.kdl here (niri merges most
+		sections; struts, preset-column-widths, animation subsections and the
+		touchpad/mouse blocks must be restated whole), then copy
+		/usr/share/kiro-niri-dms/loader.kdl over config.kdl here.
+		niri reloads it at once. After the switch, cfg/ here is no longer read.
+		EOF
+		return 0
+	fi
+
+	backup="$config_dir/.kiro-before-layered-$(date +%Y%m%d-%H%M%S)"
+	mkdir -p "$backup" && cp -p "$config_dir/config.kdl" "$backup/" || return 0
+	[ -e "$config_dir/keyboard.kdl" ] || [ ! -f "$config_dir/cfg/input.kdl" ] \
+		|| keyboard_from_input "$config_dir/cfg/input.kdl"
+	cp "$share/loader.kdl" "$config_dir/config.kdl.new" \
+		&& mv -f "$config_dir/config.kdl.new" "$config_dir/config.kdl"
+}
+
+# The golden autostart.kdl runs the scripts in this folder, so a layered user's unedited scripts/*.sh
+# are brought up to date from skel too (keyboard-from-installer.sh must know about keyboard.kdl).
+refresh_scripts() {
+	[ "$(head -n 1 "$config_dir/config.kdl" 2>/dev/null)" = "// kiro-layered-loader" ] || return 0
+	for new in "$skel"/scripts/*.sh; do
+		[ -f "$new" ] || continue
+		old="$config_dir/scripts/${new##*/}"
+		[ -L "$old" ] && continue
+		if [ -f "$old" ]; then
+			cmp -s "$new" "$old" && continue
+			shipped "$old" || continue
+		fi
+		mkdir -p "$config_dir/scripts" && cp "$new" "$old.new" && chmod 755 "$old.new" && mv -f "$old.new" "$old"
+	done
+}
+
+layer_defaults || true
+refresh_scripts || true
+
 NIRI_CONFIG="$HOME/.config/kiro-niri-dms/config.kdl"
+
+# The loader includes the package's copy, and niri has no conditional include: if that copy is gone
+# (files deleted by hand, a broken disk), niri would start on its built-in config with no Kiro keys.
+# Then load this folder's own cfg/ copies instead (in config.kdl's order), and say so.
+if [ "$(head -n 1 "$NIRI_CONFIG" 2>/dev/null)" = "// kiro-layered-loader" ] && [ ! -f "$golden/config.kdl" ] \
+	&& [ -f "$config_dir/cfg/keybinds.kdl" ]; then
+	fallback="$config_dir/.kiro-fallback.kdl"
+	{
+		echo "// Made at login by kiro-niri-dms-session because $golden is missing."
+		for name in animation autostart keybinds input display layout rules misc; do
+			echo "include optional=true \"./cfg/$name.kdl\""
+		done
+		echo 'include optional=true "keyboard.kdl"'
+		echo 'include optional=true "custom.kdl"'
+		echo 'include optional=true "kirotux-appearance.kdl"'
+		echo "spawn-sh-at-startup \"sleep 8; notify-send -u critical -a Kiro Kiro '$golden is missing, so the cfg/ files in your own folder were loaded. Reinstall kiro-niri-dms to fix it.'\""
+	} > "$fallback" && NIRI_CONFIG="$fallback"
+fi
+
 export NIRI_CONFIG
 systemctl --user set-environment "NIRI_CONFIG=$NIRI_CONFIG" 2>/dev/null || true
 

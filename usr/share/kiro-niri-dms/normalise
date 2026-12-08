@@ -1,0 +1,29 @@
+#!/bin/sh
+#####################################################################
+# Author    : Erik Dubois
+# Website   : https://kiroproject.be
+#####################################################################
+#   DO NOT JUST RUN THIS. EXAMINE AND JUDGE. RUN AT YOUR OWN RISK.
+#
+# Purpose:
+#   Print a kiro-niri-dms config file (argument 1, or stdin with "-") without the lines Kiro's own
+#   tools change in the user's copy, so the session wrapper can tell an untouched file from an
+#   edited one: the keyboard layout/variant lines (keyboard-from-installer.sh) and the include block
+#   Kirotux Niri Premium appends to an older config.kdl. Trailing blank lines are dropped too.
+#   Also the live-ISO Calamares block ("Live ISO only" .. calamares_polkit), which kiro_final
+#   strips on install: without this, every ISO install counted as edited.
+# Why:
+#   The PKGBUILD hashes every shipped version through this same script, so both sides always
+#   normalise the same way.
+#####################################################################
+
+awk '
+    /Live ISO only/, /calamares_polkit/ { next }
+    /^[ \t]*(layout|variant) "[^"]*"/ { next }
+    $0 == "// ── Kirotux Niri Premium (keep this line LAST) ──────────────────────────────────" { next }
+    $0 == "// The app writes your changes to kirotux-appearance.kdl in this folder; it only holds the values you" { next }
+    $0 == "// changed there. No file = this edition'"'"'s own look. Put your own changes ABOVE this line." { next }
+    $0 == "include optional=true \"kirotux-appearance.kdl\"" { next }
+    { lines[++n] = $0 }
+    END { while (n > 0 && lines[n] ~ /^[ \t]*$/) n--; for (i = 1; i <= n; i++) print lines[i] }
+' "${1:--}"

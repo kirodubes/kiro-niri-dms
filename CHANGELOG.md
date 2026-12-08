@@ -1,5 +1,28 @@
 # Changelog
 
+## 2026.12.08
+
+### What Changed
+- **Layered defaults:** an unedited `config.kdl` becomes a loader that includes Kiro's config from the package, so later package updates reach existing users. An edited config is kept, with a note.
+- **Config folder created at login** when it is missing (a desktop installed after the user was made never got it from skel), through kiro-seed-config from kiro-system-files.
+- Workspace keys work on Belgian AZERTY; Super+Shift+R reloads the config (window height moved to Super+Ctrl+Shift+R).
+- Alacritty colours: a broken import line is repaired at login; mako stays out of this session.
+
+### Technical Details
+- Promoted from the testing twin kiro-niri-dms-nemesis (c583a95): its tested files copied in, not merged, so the twin's docs and package name stay there.
+- `/usr/share/kiro-niri-dms-nemesis` renamed to `/usr/share/kiro-niri-dms` (folder, session wrapper, notification text).
+- Recipe (KIRO-PKG-BUILD-APPS): the golden-copy and hash-list install lines.
+- Tested on the twin on picard and riker (logins as new and existing users, break test, ATT install test 2026-12-08).
+
+### Files Modified
+- `etc/skel/.config/kiro-niri-dms/cfg/keybinds.kdl`
+- `etc/skel/.config/kiro-niri-dms/keybindings.txt`
+- `etc/skel/.config/kiro-niri-dms/scripts/alacritty-colours.sh`
+- `etc/skel/.config/kiro-niri-dms/scripts/keyboard-from-installer.sh`
+- `usr/bin/kiro-niri-dms-session`
+- `usr/share/kiro-niri-dms/loader.kdl`
+- `usr/share/kiro-niri-dms/normalise`
+
 ## 2026.12.02
 
 ### What Changed

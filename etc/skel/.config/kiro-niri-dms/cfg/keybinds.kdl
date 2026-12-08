@@ -147,7 +147,8 @@ binds {
     Mod+Period                          { expel-window-from-column; }
 
     Mod+R                               { switch-preset-column-width; }
-    Mod+Shift+R                         { switch-preset-window-height; }
+    Mod+Ctrl+Shift+R                    { switch-preset-window-height; }
+    Mod+Shift+R                         hotkey-overlay-title="Reload the niri config" { spawn "niri" "msg" "action" "load-config-file"; }
     Mod+Ctrl+R                          { reset-window-height; }
 
     // ─── Workspaces ───
@@ -165,6 +166,17 @@ binds {
     Mod+7 { focus-workspace 7; }
     Mod+8 { focus-workspace 8; }
     Mod+9 { focus-workspace 9; }
+    // Belgian AZERTY: niri matches the key's symbol without Shift, and the number row gives & é " ' ( § è ! ç
+    // there, so Mod+1..9 never fire. These do the same. On QWERTY only ' is unshifted (Super+' = workspace 4).
+    Mod+ampersand { focus-workspace 1; }
+    Mod+eacute { focus-workspace 2; }
+    Mod+quotedbl { focus-workspace 3; }
+    Mod+apostrophe { focus-workspace 4; }
+    Mod+parenleft { focus-workspace 5; }
+    Mod+section { focus-workspace 6; }
+    Mod+egrave { focus-workspace 7; }
+    Mod+exclam { focus-workspace 8; }
+    Mod+ccedilla { focus-workspace 9; }
 
     Mod+Ctrl+1 { move-column-to-workspace 1; }
     Mod+Ctrl+2 { move-column-to-workspace 2; }
@@ -175,6 +187,17 @@ binds {
     Mod+Ctrl+7 { move-column-to-workspace 7; }
     Mod+Ctrl+8 { move-column-to-workspace 8; }
     Mod+Ctrl+9 { move-column-to-workspace 9; }
+    // Belgian AZERTY: niri matches the key's symbol without Shift, and the number row gives & é " ' ( § è ! ç
+    // there, so Mod+1..9 never fire. These do the same. On QWERTY only ' is unshifted (Super+' = workspace 4).
+    Mod+Ctrl+ampersand { move-column-to-workspace 1; }
+    Mod+Ctrl+eacute { move-column-to-workspace 2; }
+    Mod+Ctrl+quotedbl { move-column-to-workspace 3; }
+    Mod+Ctrl+apostrophe { move-column-to-workspace 4; }
+    Mod+Ctrl+parenleft { move-column-to-workspace 5; }
+    Mod+Ctrl+section { move-column-to-workspace 6; }
+    Mod+Ctrl+egrave { move-column-to-workspace 7; }
+    Mod+Ctrl+exclam { move-column-to-workspace 8; }
+    Mod+Ctrl+ccedilla { move-column-to-workspace 9; }
 
     Mod+Tab                             { focus-workspace-previous; }
 
