@@ -140,6 +140,7 @@
   super + alt + L         Lock screen (DMS)
   ctrl + alt + R          Lock screen (DMS)
   super + ctrl + S        Show keybindings
+  super + ctrl + shift + g  gaming-tweak-tool (Steam, GameMode, game tweaks)
   super + Escape          Toggle shortcut inhibit
   super + shift + P       Power off monitors
   ctrl + alt + Delete     Quit niri

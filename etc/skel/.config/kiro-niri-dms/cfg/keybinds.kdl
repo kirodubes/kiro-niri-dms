@@ -28,6 +28,7 @@ binds {
     Mod+S                               hotkey-overlay-title="Control center: DMS" { spawn-sh "dms ipc call control-center toggle"; }
     Mod+Shift+S                         hotkey-overlay-title="Settings: DMS" { spawn-sh "dms ipc call settings toggle"; }
     Mod+Ctrl+S                          hotkey-overlay-title="Show keybindings: kiro-keybindings" { spawn "kiro-keybindings"; }
+    Mod+Ctrl+Shift+G                    hotkey-overlay-title="Gaming Tweak Tool" { spawn "gaming-tweak-tool"; }
     Mod+Alt+L                           hotkey-overlay-title="Lock screen: DMS" { spawn-sh "dms ipc call lock lock"; }
     Mod+Shift+W                         hotkey-overlay-title="Wallpaper browser: DMS" { spawn-sh "dms ipc call dankdash wallpaper"; }
     Mod+Shift+C                         hotkey-overlay-title="Clipboard history: DMS" { spawn-sh "dms ipc call clipboard toggle"; }
