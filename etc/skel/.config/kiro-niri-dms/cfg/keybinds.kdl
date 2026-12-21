@@ -96,7 +96,7 @@ binds {
     Alt+F                               hotkey-overlay-title="Favorite wallpaper: Variety" { spawn "variety" "--favorite"; }
     Alt+Up                              hotkey-overlay-title="Pause wallpaper: Variety" { spawn "variety" "--pause"; }
     Alt+Down                            hotkey-overlay-title="Resume wallpaper: Variety" { spawn "variety" "--resume"; }
-    Alt+W                               hotkey-overlay-title="Wallpaper selector: Variety" { spawn "variety" "--selector"; }
+    Mod+Ctrl+Space                      hotkey-overlay-title="Wallpaper selector: Variety" { spawn "variety" "--selector"; }
     // Alt+Shift: the same commands, so the keys match the editions where Alt+Shift+N recolours.
     // DMS re-themes from every wallpaper here, so Alt and Alt+Shift do the same thing.
     Alt+Shift+N                         hotkey-overlay-title="Next wallpaper: Variety" { spawn "variety" "--next"; }
