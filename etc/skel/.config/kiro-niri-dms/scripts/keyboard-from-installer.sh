@@ -42,6 +42,7 @@ variant=$(sed -n 's/^XKBVARIANT="\{0,1\}\([^"]*\)"\{0,1\}$/\1/p' /etc/vconsole.c
 # layout goes into keyboard.kdl, which the loader includes after Kiro's input.kdl. An existing one is kept.
 if [ "$(head -n 1 "$dir/config.kdl" 2>/dev/null)" = "// kiro-layered-loader" ]; then
     [ -e "$dir/keyboard.kdl" ] && exit 0
+    options=$(sed -n 's/^[ \t]*options "\([^"]*\)".*/\1/p' /usr/share/kiro/kiro-niri-dms/kiro-niri-dms/cfg/input.kdl 2>/dev/null | head -n 1)
     {
         echo "// Keyboard layout picked in the installer. Change it here; Kiro's input.kdl is read first."
         echo "input {"
@@ -49,6 +50,8 @@ if [ "$(head -n 1 "$dir/config.kdl" 2>/dev/null)" = "// kiro-layered-loader" ]; 
         echo "        xkb {"
         echo "            layout \"$layout\""
         [ -n "$variant" ] && echo "            variant \"$variant\""
+        # niri replaces the whole xkb block, so Kiro's options (Compose, layout switch) are repeated here.
+        [ -n "$options" ] && echo "            options \"$options\""
         echo "        }"
         echo "    }"
         echo "}"

@@ -8,7 +8,7 @@
 // Your own changes go into custom.kdl in this folder (create it). niri merges most sections field
 // by field, and a bind on a key Kiro already uses replaces Kiro's. These sections are replaced
 // whole, so restate the full block: struts, preset-column-widths, animation subsections and the
-// pointer devices in input (touchpad, mouse, trackpoint).
+// pointer devices and xkb in input (touchpad, mouse, trackpoint, keyboard layout + options).
 // keyboard.kdl holds the keyboard layout picked in the installer (written at login).
 
 include "/usr/share/kiro/kiro-niri-dms/kiro-niri-dms/config.kdl"

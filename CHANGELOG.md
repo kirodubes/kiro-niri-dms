@@ -2,6 +2,14 @@
 
 ## 2026.12.28
 
+### Caps Lock as Compose works again with a layout from the installer
+
+- **What Changed:** with a keyboard layout picked in the installer, Caps Lock was no longer the Compose key, and both Ctrl keys no longer switched
+  between two layouts. Both work again after the next login.
+- **Technical Details:** niri replaces the whole `xkb` block of an earlier include, and `keyboard.kdl` held only the layout. It now repeats
+  Kiro's `options`; the session wrapper adds them to an existing `keyboard.kdl` that is still exactly as Kiro wrote it.
+- **Files Modified:** `usr/bin/kiro-niri-dms-session`, `usr/share/kiro-niri-dms/loader.kdl`, `scripts/keyboard-from-installer.sh`
+
 ### The shortcut overview shows new keys
 
 - **What Changed:** Super + Ctrl + S now lists keys that came with an update. The keys themselves already worked, but the overview kept showing

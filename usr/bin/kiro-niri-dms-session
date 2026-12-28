@@ -45,23 +45,49 @@ shipped() {
 	grep -qx "${sum%% *}" "$share/shipped-hashes.txt"
 }
 
+# niri replaces the whole xkb block of input.kdl with the one in keyboard.kdl, so Kiro's options (Caps Lock as
+# Compose, both Ctrl keys switch layouts) must be in it too. Arguments: layout, variant, options.
+keyboard_body() {
+	echo "input {"
+	echo "    keyboard {"
+	echo "        xkb {"
+	echo "            layout \"$1\""
+	[ -n "$2" ] && echo "            variant \"$2\""
+	[ -n "$3" ] && echo "            options \"$3\""
+	echo "        }"
+	echo "    }"
+	echo "}"
+}
+
+xkb_value() {
+	sed -n "s/^[ \t]*$1 \"\([^\"]*\)\".*/\1/p" "$2" | head -n 1
+}
+
 # The layout and variant keyboard-from-installer.sh wrote into the user's cfg/input.kdl, as a keyboard.kdl.
 keyboard_from_input() {
-	layout=$(sed -n 's/^[ \t]*layout "\([^"]*\)".*/\1/p' "$1" | head -n 1)
-	variant=$(sed -n 's/^[ \t]*variant "\([^"]*\)".*/\1/p' "$1" | head -n 1)
+	layout=$(xkb_value layout "$1")
+	variant=$(xkb_value variant "$1")
 	[ -n "$layout" ] && { [ "$layout" != "us,be" ] || [ -n "$variant" ]; } || return 0
 	{
 		echo "// Keyboard layout from the installer (moved here from cfg/input.kdl when Kiro's defaults"
 		echo "// started loading from the package). Change it here; Kiro's input.kdl is read first."
-		echo "input {"
-		echo "    keyboard {"
-		echo "        xkb {"
-		echo "            layout \"$layout\""
-		[ -n "$variant" ] && echo "            variant \"$variant\""
-		echo "        }"
-		echo "    }"
-		echo "}"
+		keyboard_body "$layout" "$variant" "$(xkb_value options "$golden/cfg/input.kdl")"
 	} > "$config_dir/keyboard.kdl"
+}
+
+# Until 2026-12-28 keyboard.kdl was written without the options. Add them, only when the file is still
+# exactly what Kiro wrote.
+repair_keyboard() {
+	file="$config_dir/keyboard.kdl"
+	[ -f "$file" ] && [ ! -L "$file" ] && [ -f "$golden/cfg/input.kdl" ] || return 0
+	head -n 1 "$file" | grep -q '^// Keyboard layout \(from\|picked in\) the installer' || return 0
+	layout=$(xkb_value layout "$file")
+	variant=$(xkb_value variant "$file")
+	[ "$(grep -v '^//' "$file")" = "$(keyboard_body "$layout" "$variant" "")" ] || return 0
+	{
+		grep '^//' "$file"
+		keyboard_body "$layout" "$variant" "$(xkb_value options "$golden/cfg/input.kdl")"
+	} > "$file.new" && mv -f "$file.new" "$file"
 }
 
 layer_defaults() {
@@ -141,6 +167,7 @@ refresh_scripts() {
 
 layer_defaults || true
 refresh_scripts || true
+repair_keyboard || true
 
 NIRI_CONFIG="$HOME/.config/kiro-niri-dms/config.kdl"
 
