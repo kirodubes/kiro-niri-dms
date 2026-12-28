@@ -20,7 +20,7 @@
 #     and a keyboard layout set by the installer moves into keyboard.kdl.
 #   A config the user has edited is left alone, with a note
 #   (LAYERED-DEFAULTS.txt) saying why. Once layered, unedited loader and
-#   scripts/*.sh copies are kept up to date from the package at every login.
+#   scripts/*.sh and keybindings.txt (the shortcut overview) copies are kept up to date from the package at every login.
 # Why:
 #   kiro-niri, kiro-ohmyniri and kiro-niri-dms all target niri but ship
 #   different configs. Sharing ~/.config/niri/ means switching editions
@@ -127,15 +127,15 @@ layer_defaults() {
 # are brought up to date from skel too (keyboard-from-installer.sh must know about keyboard.kdl).
 refresh_scripts() {
 	[ "$(head -n 1 "$config_dir/config.kdl" 2>/dev/null)" = "// kiro-layered-loader" ] || return 0
-	for new in "$skel"/scripts/*.sh; do
+	for new in "$skel"/scripts/*.sh "$skel/keybindings.txt"; do
 		[ -f "$new" ] || continue
-		old="$config_dir/scripts/${new##*/}"
+		old="$config_dir/${new#"$skel"/}"
 		[ -L "$old" ] && continue
 		if [ -f "$old" ]; then
 			cmp -s "$new" "$old" && continue
 			shipped "$old" || continue
 		fi
-		mkdir -p "$config_dir/scripts" && cp "$new" "$old.new" && chmod 755 "$old.new" && mv -f "$old.new" "$old"
+		mkdir -p "${old%/*}" && cp -p "$new" "$old.new" && mv -f "$old.new" "$old"
 	done
 }
 

@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026.12.28
+
+### The shortcut overview shows new keys
+
+- **What Changed:** Super + Ctrl + S now lists keys that came with an update. The keys themselves already worked, but the overview kept showing
+  the old list for people who already used this edition.
+- **Technical Details:** the overview reads `keybindings.txt` in the user's folder; the session wrapper now refreshes an unedited copy at login,
+  as it did for `scripts/*.sh`. The recipe adds its versions to `shipped-hashes.txt`.
+- **Files Modified:** `usr/bin/kiro-niri-dms-session`, `CHANGELOG.md`; recipe `PKGBUILD`
+
 ## 2026.12.26
 
 ### Super + Ctrl + Shift + V: Virtual Machine Tweak Tool
