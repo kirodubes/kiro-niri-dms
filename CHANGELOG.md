@@ -7,8 +7,9 @@
 - **The first login works again with DMS 2.2.** `firstrun-wallpaper.sh` waited for a program called `qs`, which DMS 2.2 replaced with its own runtime
   (`dms qs -p …`). It gave up after 60 seconds, without a message, so a new install got no Kiro wallpaper, no colours from it and no
   screen-off after 15 minutes, and the Premium Welcome page came after 70 seconds. Both names are recognised now.
+- **The screens stay on in the live session:** the 15-minute screen-off is only set on an installed system, so a slow install never goes dark.
 - **Your own wallpaper stays:** on an install that missed this step, a wallpaper you chose since is kept.
-- Same script as Hyprland DMS, tested there on riker; not run on Niri itself yet.
+- Tested on picard with a brand-new user: wallpaper and colours after 9 seconds, the Welcome page after 17.
 - **Files Modified:** `scripts/firstrun-wallpaper.sh`, `CHANGELOG.md`
 
 ### Caps Lock as Compose works again with a layout from the installer
