@@ -1,5 +1,14 @@
 # Changelog
 
+## 2027.01.02
+
+### The terminal has a margin
+
+- **What Changed:** for a new user the terminal (Alacritty) starts with room around the text. Without it, round window corners cut into the first letters.
+  An Alacritty config that is already there is not changed.
+- **Technical Details:** `alacritty-colours.sh` writes `[window] padding = { x = 24, y = 20 }` into the config it makes at the first login.
+- **Files Modified:** `scripts/alacritty-colours.sh`, `CHANGELOG.md`
+
 ## 2026.12.28
 
 ### The first login works again with DMS 2.2
